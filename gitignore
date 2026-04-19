@@ -1,0 +1,95 @@
+# ══════════════════════════════════════════════════════════════
+#  HALS MEMORIES — .gitignore
+#  Everything below stays on your local machine ONLY.
+# ══════════════════════════════════════════════════════════════
+
+
+# ── YOUR PRIVATE DATA (most important) ───────────────────────
+
+# The folder where all your uploaded photos are stored.
+# These are private — never commit them to a public repository.
+static/uploads/
+
+# The JSON file that stores photo filenames and category titles.
+# This is auto-generated at runtime. Keep it private.
+data.json
+
+
+# ── Python ────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.pyo
+*.pyd
+
+
+# ── Virtual Environments ──────────────────────────────────────
+venv/
+.venv/
+env/
+.env/
+ENV/
+virtualenv/
+
+
+# ── Environment Variable Files ────────────────────────────────
+# If you ever add secrets (e.g., a Flask SECRET_KEY), they go
+# in a .env file — which must never be committed.
+.env
+.env.local
+.env.production
+*.secret
+
+
+# ── Distribution / Packaging ──────────────────────────────────
+build/
+dist/
+*.egg-info/
+*.egg
+MANIFEST
+
+
+# ── Testing & Coverage ────────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+
+# ── IDE & Editor ─────────────────────────────────────────────
+.vscode/
+.idea/
+*.iml
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+
+
+# ── OS-Specific ───────────────────────────────────────────────
+
+# macOS
+.DS_Store
+.AppleDouble
+._*
+
+# Windows
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+.fuse_hidden*
+.Trash-*
+
+
+# ── Logs ─────────────────────────────────────────────────────
+*.log
+logs/
+
+
+# ── Flask / Werkzeug ──────────────────────────────────────────
+instance/
+flask_session/

@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HALS MEMORIES — Private Archive</title>
+
+  <!--
+    ══════════════════════════════════════════════════════
+    TYPOGRAPHY
+    ══════════════════════════════════════════════════════
+    · Playfair Display  → high-contrast luxury serif
+                          Dramatic thick-thin strokes. Fashion editorial.
+    · Raleway           → geometric ultra-thin sans-serif
+                          Clinical, architectural. 100–300 weight only.
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;0,900;1,400;1,500;1,700&family=Raleway:wght@100;200;300;400;500&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            ui:      ['Raleway', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ══════════════════════════════════════════════════
+       DESIGN TOKENS
+       ══════════════════════════════════════════════════ */
+    :root {
+      /* Backgrounds */
+      --onyx:        #080709;
+      --deep:        #0e0c10;
+      --surface:     #16141a;
+      --lift:        #201d26;
+
+      /* Warm dark accents */
+      --espresso:    #2a1c14;
+      --burgundy:    #3a1424;
+
+      /* Metallic gold */
+      --gold:        #b8903c;
+      --gold-bright: #d4af6a;
+      --gold-pale:   #edd9a0;
+      --gold-line:   rgba(184,144,60,0.18);
+      --gold-glow:   rgba(184,144,60,0.14);
+
+      /* Text */
+      --parchment:   #ede0c8;
+      --parchment-2: #9a8e7a;
+      --parchment-3: rgba(237,224,200,0.07);
+
+      /* Frame materials */
+      --frame-wood:  #1e1a12;
+      --frame-matte: #120f08;
+
+      /* Glassmorphism */
+      --frost:       rgba(14,12,16,0.84);
+      --frost-light: rgba(22,20,26,0.72);
+
+      /* Interaction */
+      --border:      rgba(184,144,60,0.15);
+    }
+
+    /* ══════════════════════════════════════════════════
+       RESET & BASE
+       ══════════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Raleway', sans-serif;
+      font-weight: 300;
+      background-color: var(--onyx);
+      color: var(--parchment);
+      overflow-x: hidden;
+    }
+
+    /* Grain texture — full page overlay */
+    body::after {
+      content: '';
+      position: fixed; inset: 0; z-index: 999;
+      pointer-events: none;
+      opacity: 0.048;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: var(--onyx); }
+    ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 99px; }
+
+    /* ══════════════════════════════════════════════════
+       STICKY NAVIGATION  (glassmorphism)
+       ══════════════════════════════════════════════════ */
+    .site-nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      padding: 1.25rem 2.5rem;
+      transition: background .5s ease, border-color .5s ease, backdrop-filter .5s ease;
+      border-bottom: 1px solid transparent;
+    }
+    /* Glassmorphism kicks in after scrolling past hero */
+    .site-nav.scrolled {
+      background: var(--frost);
+      backdrop-filter: blur(22px) saturate(1.3);
+      -webkit-backdrop-filter: blur(22px) saturate(1.3);
+      border-bottom-color: var(--border);
+    }
+
+    /* Monogram */
+    .nav-monogram {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px; height: 34px;
+      border: 1px solid var(--gold-line);
+      font-family: 'Playfair Display', serif;
+      font-size: 0.8rem;
+      font-style: italic;
+      color: var(--gold);
+      letter-spacing: .02em;
+      flex-shrink: 0;
+      transition: border-color .3s;
+    }
+    .site-nav.scrolled .nav-monogram { border-color: rgba(184,144,60,0.35); }
+
+    /* Nav wordmark */
+    .nav-wordmark {
+      flex: 1;
+      text-align: center;
+      font-family: 'Raleway', sans-serif;
+      font-size: 0.6rem;
+      font-weight: 200;
+      letter-spacing: .5em;
+      text-transform: uppercase;
+      color: rgba(237,224,200,0.45);
+      transition: color .3s;
+      user-select: none;
+    }
+    .site-nav.scrolled .nav-wordmark { color: var(--parchment-2); }
+
+    /* Add memory button */
+    .nav-add-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Raleway', sans-serif;
+      font-size: 0.58rem;
+      font-weight: 300;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: none;
+      border: 1px solid var(--gold-line);
+      padding: 9px 18px;
+      cursor: pointer;
+      transition: background .25s, border-color .25s, color .25s;
+    }
+    .nav-add-btn:hover {
+      background: rgba(184,144,60,0.09);
+      border-color: var(--gold);
+      color: var(--gold-bright);
+    }
+    .nav-add-btn .plus-icon {
+      width: 10px; height: 10px;
+      position: relative; flex-shrink: 0;
+    }
+    .nav-add-btn .plus-icon::before,
+    .nav-add-btn .plus-icon::after {
+      content: '';
+      position: absolute;
+      background: currentColor;
+      border-radius: 1px;
+    }
+    .nav-add-btn .plus-icon::before { width: 10px; height: 1px; top: 4.5px; left: 0; }
+    .nav-add-btn .plus-icon::after  { width: 1px; height: 10px; top: 0; left: 4.5px; }
+    .nav-add-btn:hover .plus-icon { transform: rotate(90deg); transition: transform .25s; }
+
+    /* ══════════════════════════════════════════════════
+       UPLOAD MODAL  (glassmorphism card)
+       ══════════════════════════════════════════════════ */
+    .upload-modal-wrap {
+      position: fixed; inset: 0; z-index: 600;
+      display: flex; align-items: center; justify-content: center;
+      visibility: hidden;
+    }
+    .upload-modal-wrap.open { visibility: visible; }
+
+    .modal-backdrop {
+      position: absolute; inset: 0;
+      background: rgba(5,4,7,0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      opacity: 0;
+      transition: opacity .4s ease;
+    }
+    .upload-modal-wrap.open .modal-backdrop { opacity: 1; }
+
+    .modal-card {
+      position: relative; z-index: 1;
+      width: min(540px, 92vw);
+      background: var(--frost-light);
+      backdrop-filter: blur(30px) saturate(1.4);
+      -webkit-backdrop-filter: blur(30px) saturate(1.4);
+      border: 1px solid var(--gold-line);
+      padding: 3rem 3.5rem;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.02) inset,
+        0 40px 100px rgba(0,0,0,0.7),
+        0 0 60px var(--gold-glow);
+      transform: translateY(24px) scale(.98);
+      opacity: 0;
+      transition: transform .4s .06s ease, opacity .4s .06s ease;
+    }
+    .upload-modal-wrap.open .modal-card {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    /* Ornamental corner brackets */
+    .modal-card::before {
+      content: '';
+      position: absolute;
+      top: -1px; left: -1px;
+      width: 22px; height: 22px;
+      border-top: 1px solid var(--gold);
+      border-left: 1px solid var(--gold);
+    }
+    .modal-card::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; right: -1px;
+      width: 22px; height: 22px;
+      border-bottom: 1px solid var(--gold);
+      border-right: 1px solid var(--gold);
+    }
+
+    .modal-close {
+      position: absolute; top: 1.2rem; right: 1.4rem;
+      background: none; border: none; cursor: pointer;
+      color: var(--parchment-2);
+      font-family: 'Raleway', sans-serif;
+      font-size: 0.55rem;
+      font-weight: 200;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      display: flex; align-items: center; gap: 8px;
+      transition: color .2s;
+    }
+    .modal-close:hover { color: var(--gold); }
+    .modal-close-x {
+      width: 14px; height: 14px;
+      position: relative;
+    }
+    .modal-close-x::before,
+    .modal-close-x::after {
+      content: '';
+      position: absolute;
+      width: 100%; height: 1px;
+      background: currentColor;
+      top: 50%; left: 0;
+    }
+    .modal-close-x::before { transform: rotate(45deg); }
+    .modal-close-x::after  { transform: rotate(-45deg); }
+
+    .modal-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.1rem;
+      font-weight: 500;
+      font-style: italic;
+      color: var(--parchment);
+      margin-bottom: 0.3rem;
+    }
+    .modal-sub {
+      font-size: 0.58rem;
+      font-weight: 200;
+      letter-spacing: .38em;
+      text-transform: uppercase;
+      color: var(--parchment-2);
+      margin-bottom: 2.5rem;
+    }
+
+    /* ─── Form fields ─── */
+    .field {
+      margin-bottom: 2rem;
+    }
+    .field-label {
+      display: block;
+      font-size: 0.55rem;
+      font-weight: 300;
+      letter-spacing: .4em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: .7rem;
+    }
+    .field-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(184,144,60,0.25);
+      padding: 10px 0;
+      font-family: 'Raleway', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 300;
+      color: var(--parchment);
+      outline: none;
+      transition: border-color .25s;
+    }
+    .field-input::placeholder { color: rgba(237,224,200,0.18); }
+    .field-input:focus { border-bottom-color: var(--gold); }
+
+    /* File drop zone */
+    .drop-zone {
+      position: relative;
+      padding: 2rem 1.5rem;
+      border: 1px dashed rgba(184,144,60,0.28);
+      display: flex; flex-direction: column;
+      align-items: center; gap: 10px;
+      cursor: pointer;
+      transition: border-color .25s, background .25s;
+    }
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color: var(--gold);
+      background: rgba(184,144,60,0.04);
+    }
+    .drop-zone input[type="file"] {
+      position: absolute; inset: 0;
+      opacity: 0; cursor: pointer;
+      width: 100%; height: 100%;
+    }
+    .drop-zone-icon { color: var(--gold); opacity: .6; transition: opacity .25s, transform .3s; }
+    .drop-zone:hover .drop-zone-icon { opacity: 1; transform: translateY(-2px); }
+    .drop-zone-text {
+      font-size: 0.6rem;
+      font-weight: 200;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--parchment-2);
+      text-align: center;
+    }
+    #modal-file-name {
+      font-size: 0.75rem;
+      font-style: italic;
+      color: var(--gold-bright);
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      margin-top: .5rem;
+      font-family: 'Raleway', sans-serif;
+      font-size: 0.58rem;
+      font-weight: 400;
+      letter-spacing: .5em;
+      text-transform: uppercase;
+      color: var(--onyx);
+      background: linear-gradient(90deg, var(--gold) 0%, var(--gold-bright) 100%);
+      border: none;
+      cursor: pointer;
+      transition: opacity .25s, letter-spacing .3s;
+    }
+    .btn-submit:hover { opacity: .88; letter-spacing: .6em; }
+
+    /* ══════════════════════════════════════════════════
+       HERO SECTION
+       ══════════════════════════════════════════════════ */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex; align-items: center;
+      overflow: hidden;
+      padding-top: 5rem;
+    }
+
+    /* Radial spotlight */
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 700px; height: 700px;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(ellipse, rgba(58,20,36,0.28) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* Vertical decorative lines — far left and far right */
+    .hero-line-left,
+    .hero-line-right {
+      position: absolute;
+      top: 10%; bottom: 10%;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, var(--gold-line), transparent);
+    }
+    .hero-line-left  { left: 6%; }
+    .hero-line-right { right: 6%; }
+
+    /* Hero inner layout: sidebar + main title */
+    .hero-inner {
+      position: relative; z-index: 2;
+      width: 100%;
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 clamp(2rem, 6vw, 7rem);
+      display: grid;
+      grid-template-columns: 1fr 2.2fr;
+      align-items: center;
+      gap: 5rem;
+    }
+
+    /* ─ Sidebar ─ */
+    .hero-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1.4rem;
+      opacity: 0;
+      animation: fadeRight 1s .4s ease forwards;
+    }
+
+    .hero-sidebar-num {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(5rem, 10vw, 9rem);
+      font-weight: 900;
+      font-style: italic;
+      line-height: 1;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(184,144,60,0.22);
+      letter-spacing: -.03em;
+    }
+
+    .hero-sidebar-rule {
+      width: 1px;
+      height: 48px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      margin-left: 2px;
+    }
+
+    .hero-sidebar-labels {
+      display: flex;
+      flex-direction: column;
+      gap: .6rem;
+    }
+    .hero-sidebar-label {
+      font-size: 0.58rem;
+      font-weight: 200;
+      letter-spacing: .4em;
+      text-transform: uppercase;
+      color: var(--parchment-2);
+    }
+    .hero-sidebar-label strong {
+      display: block;
+      color: var(--gold);
+      font-weight: 300;
+    }
+
+    /* ─ Title block ─ */
+    .hero-title-block {
+      opacity: 0;
+      animation: fadeLeft 1s .2s ease forwards;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.6rem;
+      font-weight: 200;
+      letter-spacing: .55em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      width: 40px; height: 1px;
+      background: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .hero-h1 {
+      font-family: 'Playfair Display', serif;
+      line-height: .92;
+      letter-spacing: -.01em;
+    }
+
+    .hero-h1-hals {
+      display: block;
+      font-size: clamp(4.5rem, 11vw, 9.5rem);
+      font-weight: 400;
+      color: var(--parchment);
+      letter-spacing: .12em;
+    }
+
+    .hero-h1-rule {
+      display: block;
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-line), transparent);
+      margin: 1.4rem 0;
+    }
+
+    .hero-h1-memories {
+      display: block;
+      font-size: clamp(3rem, 8vw, 6.5rem);
+      font-weight: 400;
+      font-style: italic;
+      color: var(--gold);
+      letter-spacing: .02em;
+    }
+
+    .hero-tagline {
+      margin-top: 2.4rem;
+      font-size: 0.7rem;
+      font-weight: 200;
+      letter-spacing: .25em;
+      color: var(--parchment-2);
+    }
+
+    /* Scroll cue */
+    .scroll-cue {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%; transform: translateX(-50%);
+      z-index: 2;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      opacity: 0;
+      animation: fadeIn 1s 1.6s ease forwards;
+    }
+    .scroll-cue-text {
+      font-size: 0.55rem; font-weight: 200;
+      letter-spacing: .4em; text-transform: uppercase;
+      color: var(--parchment-2);
+    }
+    .scroll-cue-bar {
+      width: 1px; height: 38px;
+      background: linear-gradient(to bottom, var(--gold-line), transparent);
+      animation: scrollBounce 2s 2s ease-in-out infinite;
+    }
+    @keyframes scrollBounce {
+      0%,100% { transform: scaleY(1);   opacity: .5; }
+      50%      { transform: scaleY(1.3); opacity: 1; }
+    }
+
+    /* ══════════════════════════════════════════════════
+       MAIN GALLERY WRAPPER
+       ══════════════════════════════════════════════════ */
+    .gallery-main {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 6rem clamp(1.5rem, 5vw, 5rem) 8rem;
+    }
+
+    /* ══════════════════════════════════════════════════
+       CATEGORY SECTION
+       ══════════════════════════════════════════════════ */
+    .category-section {
+      margin-bottom: 9rem;
+    }
+
+    /* Giant faded watermark — category name */
+    .category-watermark {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(4rem, 12vw, 10rem);
+      font-weight: 900;
+      font-style: italic;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(184,144,60,0.055);
+      white-space: nowrap;
+      overflow: hidden;
+      line-height: 1;
+      margin-bottom: -3.5rem; /* overlap the heading below */
+      pointer-events: none;
+      user-select: none;
+      padding-left: 4px; /* slight indent for frame shadow clearance */
+    }
+
+    /* Category header row */
+    .category-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--gold-line);
+      margin-bottom: 2.8rem;
+      gap: 2rem;
+    }
+
+    .category-header-left {
+      display: flex;
+      align-items: baseline;
+      gap: 1.2rem;
+    }
+
+    .category-counter {
+      font-size: 0.58rem;
+      font-weight: 200;
+      letter-spacing: .3em;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+    .category-counter::before { content: '✦  '; }
+
+    .category-name {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.6rem, 4vw, 2.6rem);
+      font-weight: 500;
+      font-style: italic;
+      color: var(--parchment);
+      line-height: 1;
+    }
+
+    .category-count {
+      font-size: 0.58rem;
+      font-weight: 200;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+      color: var(--parchment-2);
+      white-space: nowrap;
+    }
+
+    /* ══════════════════════════════════════════════════
+       EDITORIAL PHOTO GRID  (12-col, 3-item cycle)
+       ══════════════════════════════════════════════════ */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    /*
+      3-Photo editorial cycle:
+      1 → Large portrait  (7 cols, left-dominant)
+      2 → Companion       (5 cols, offset down)
+      3 → Panoramic strip (12 cols, full-width feature)
+    */
+    .photo-frame:nth-child(3n+1) { grid-column: span 7; }
+    .photo-frame:nth-child(3n+2) {
+      grid-column: span 5;
+      margin-top: 56px; /* editorial offset — key asymmetry */
+    }
+    .photo-frame:nth-child(3n+3) { grid-column: span 12; }
+
+    /* Aspect ratios per slot */
+    .photo-frame:nth-child(3n+1) .frame-image-wrap { aspect-ratio: 4 / 5; }
+    .photo-frame:nth-child(3n+2) .frame-image-wrap { aspect-ratio: 3 / 4; }
+    .photo-frame:nth-child(3n+3) .frame-image-wrap { aspect-ratio: 21 / 7; }
+
+    /* ──────────────────────────────────────────────────
+       MUSEUM GALLERY FRAME — the signature UI element
+       ────────────────────────────────────────────────── */
+    .photo-frame {
+      position: relative;
+      cursor: pointer;
+      /* Scroll-reveal: starts invisible, JS adds .revealed */
+      opacity: 0;
+      transform: translateY(24px);
+      transition:
+        opacity .75s ease,
+        transform .75s cubic-bezier(.23,1,.32,1);
+    }
+    .photo-frame.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Outer beveled dark-wood frame */
+    .frame-outer {
+      padding: 11px;
+      background:
+        linear-gradient(145deg,
+          #2e2820 0%,
+          #1a1610 45%,
+          #2a2418 100%
+        );
+      box-shadow:
+        inset 1px 1px 0 rgba(255,255,255,0.05),
+        inset -1px -1px 0 rgba(0,0,0,0.6),
+        3px 3px 10px rgba(0,0,0,0.5),
+        0 24px 60px rgba(0,0,0,0.55);
+      transition: box-shadow .55s ease;
+    }
+
+    /* Inner matte — more space at the bottom (museum convention) */
+    .frame-matte {
+      padding: 13px 13px 22px;
+      background: var(--frame-matte);
+    }
+
+    /* Image container */
+    .frame-image-wrap {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .frame-image-wrap img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      /* Start: desaturated, slightly dim — vintage film look */
+      filter: grayscale(40%) brightness(0.84) contrast(1.07) sepia(15%);
+      transition:
+        filter .65s cubic-bezier(.23,1,.32,1),
+        transform .65s cubic-bezier(.23,1,.32,1);
+    }
+
+    /* Hover: colour blooms back, image lifts slightly */
+    .photo-frame:hover .frame-image-wrap img {
+      filter: grayscale(0%) brightness(1) contrast(1.02) sepia(0%);
+      transform: scale(1.04);
+    }
+
+    /* Hover: warm glow on the frame */
+    .photo-frame:hover .frame-outer {
+      box-shadow:
+        inset 1px 1px 0 rgba(255,255,255,0.07),
+        inset -1px -1px 0 rgba(0,0,0,0.5),
+        3px 3px 10px rgba(0,0,0,0.4),
+        0 30px 80px rgba(0,0,0,0.5),
+        0 0 50px var(--gold-glow),
+        0 0 100px rgba(184,144,60,0.07);
+    }
+
+    /* Film grain overlay on image (intensifies on hover) */
+    .frame-image-wrap::after {
+      content: '';
+      position: absolute; inset: 0;
+      pointer-events: none;
+      opacity: .06;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='4'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='.15'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+      transition: opacity .55s;
+    }
+    .photo-frame:hover .frame-image-wrap::after { opacity: .12; }
+
+    /* Museum info bar — slides up from bottom on hover */
+    .frame-hover-bar {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 3rem 1rem .7rem;
+      background: linear-gradient(to top, rgba(8,7,9,0.78) 0%, transparent 100%);
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      transform: translateY(100%);
+      transition: transform .35s ease;
+    }
+    .photo-frame:hover .frame-hover-bar { transform: translateY(0); }
+
+    /* Delete button inside the hover bar */
+    .btn-delete {
+      display: flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px;
+      background: rgba(8,7,9,0.72);
+      border: 1px solid rgba(184,144,60,0.3);
+      cursor: pointer;
+      color: var(--parchment-2);
+      transition: background .2s, color .2s, border-color .2s;
+    }
+    .btn-delete:hover {
+      background: rgba(120,20,40,0.6);
+      border-color: rgba(200,60,80,0.5);
+      color: #fff;
+    }
+    .btn-delete-icon {
+      width: 10px; height: 10px;
+      position: relative;
+    }
+    .btn-delete-icon::before,
+    .btn-delete-icon::after {
+      content: '';
+      position: absolute;
+      width: 100%; height: 1px;
+      background: currentColor;
+      top: 50%; left: 0;
+    }
+    .btn-delete-icon::before { transform: rotate(45deg); }
+    .btn-delete-icon::after  { transform: rotate(-45deg); }
+
+    /* ─ Plaque below the frame ─ */
+    .frame-plaque {
+      margin-top: 10px;
+      padding: 0 3px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    .plaque-category {
+      font-size: 0.58rem;
+      font-weight: 200;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--parchment-2);
+    }
+    .plaque-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.65rem;
+      font-style: italic;
+      color: var(--gold);
+      opacity: .65;
+    }
+
+    /* ══════════════════════════════════════════════════
+       EMPTY STATE
+       ══════════════════════════════════════════════════ */
+    .empty-state {
+      text-align: center;
+      padding: 9rem 2rem;
+      border: 1px solid var(--gold-line);
+    }
+    .empty-glyph {
+      display: block;
+      font-family: 'Playfair Display', serif;
+      font-size: 5rem;
+      font-style: italic;
+      color: rgba(184,144,60,0.1);
+      margin-bottom: 1.5rem;
+    }
+    .empty-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem;
+      font-weight: 400;
+      font-style: italic;
+      color: rgba(237,224,200,0.25);
+      margin-bottom: .8rem;
+    }
+    .empty-body {
+      font-size: 0.62rem;
+      font-weight: 200;
+      letter-spacing: .32em;
+      text-transform: uppercase;
+      color: rgba(154,142,122,0.5);
+    }
+
+    /* ══════════════════════════════════════════════════
+       CINEMATIC LIGHTBOX
+       ══════════════════════════════════════════════════ */
+    #lightbox {
+      position: fixed; inset: 0; z-index: 700;
+      display: flex; align-items: center; justify-content: center;
+      visibility: hidden;
+    }
+    #lightbox.active { visibility: visible; }
+
+    .lb-bg {
+      position: absolute; inset: 0;
+      background: rgba(5,4,7,0.97);
+      backdrop-filter: blur(20px) saturate(.4);
+      -webkit-backdrop-filter: blur(20px) saturate(.4);
+      opacity: 0;
+      transition: opacity .45s ease;
+    }
+    #lightbox.active .lb-bg { opacity: 1; }
+
+    .lb-content {
+      position: relative; z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: min(90vw, 1100px);
+      max-height: 90vh;
+      opacity: 0;
+      transform: scale(.96);
+      transition: opacity .4s .1s ease, transform .4s .1s ease;
+    }
+    #lightbox.active .lb-content {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Frame the lightbox image too — museum style */
+    .lb-frame-outer {
+      padding: 8px;
+      background: linear-gradient(145deg, #2e2820 0%, #1a1610 50%, #2a2418 100%);
+      box-shadow: 0 40px 120px rgba(0,0,0,0.8), 0 0 60px rgba(184,144,60,0.08);
+    }
+    .lb-frame-matte {
+      padding: 10px 10px 18px;
+      background: var(--frame-matte);
+    }
+    #lb-img {
+      display: block;
+      max-width: 100%;
+      max-height: 80vh;
+      width: auto; height: auto;
+      object-fit: contain;
+    }
+
+    .lb-caption {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 0 4px;
+    }
+    .lb-caption-category {
+      font-size: 0.58rem;
+      font-weight: 200;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      color: var(--parchment-2);
+    }
+    .lb-caption-nav {
+      display: flex; gap: 1.5rem;
+    }
+    .lb-nav-btn {
+      background: none; border: none; cursor: pointer;
+      font-size: 0.58rem;
+      font-weight: 200;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      transition: opacity .2s;
+    }
+    .lb-nav-btn:hover { opacity: .7; }
+    .lb-nav-btn:disabled { opacity: .2; cursor: default; }
+
+    /* Close button */
+    .lb-close {
+      position: fixed; top: 1.5rem; right: 2rem;
+      background: none; border: none; cursor: pointer;
+      font-family: 'Raleway', sans-serif;
+      font-size: 0.56rem;
+      font-weight: 200;
+      letter-spacing: .35em;
+      text-transform: uppercase;
+      color: rgba(237,224,200,0.35);
+      display: flex; align-items: center; gap: 10px;
+      transition: color .2s;
+    }
+    .lb-close:hover { color: var(--gold); }
+    .lb-close-x {
+      width: 16px; height: 16px; position: relative;
+    }
+    .lb-close-x::before, .lb-close-x::after {
+      content: ''; position: absolute;
+      width: 100%; height: 1px; background: currentColor; top: 50%; left: 0;
+    }
+    .lb-close-x::before { transform: rotate(45deg); }
+    .lb-close-x::after  { transform: rotate(-45deg); }
+
+    /* ══════════════════════════════════════════════════
+       FOOTER
+       ══════════════════════════════════════════════════ */
+    .site-footer {
+      border-top: 1px solid var(--gold-line);
+      padding: 3rem clamp(1.5rem, 5vw, 5rem);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+    .footer-mark {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.78rem;
+      font-style: italic;
+      color: rgba(184,144,60,0.28);
+    }
+    .footer-sub {
+      font-size: 0.56rem;
+      font-weight: 200;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: rgba(154,142,122,0.4);
+    }
+
+    /* ══════════════════════════════════════════════════
+       TOAST
+       ══════════════════════════════════════════════════ */
+    #toast {
+      position: fixed;
+      bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(12px);
+      z-index: 800;
+      display: inline-flex; align-items: center; gap: 12px;
+      padding: 13px 2rem;
+      background: var(--lift);
+      border: 1px solid var(--gold-line);
+      box-shadow: 0 8px 40px rgba(0,0,0,0.6), 0 0 30px var(--gold-glow);
+      font-size: 0.6rem;
+      font-weight: 200;
+      letter-spacing: .35em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0;
+      transition: opacity .4s, transform .4s;
+      pointer-events: none;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #toast::before {
+      content: '';
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--gold);
+      flex-shrink: 0;
+    }
+
+    /* ══════════════════════════════════════════════════
+       KEYFRAMES
+       ══════════════════════════════════════════════════ */
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes fadeRight {
+      from { opacity: 0; transform: translateX(-20px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes fadeLeft {
+      from { opacity: 0; transform: translateX(20px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ══════════════════════════════════════════════════
+       RESPONSIVE
+       ══════════════════════════════════════════════════ */
+    @media (max-width: 900px) {
+      .hero-inner { grid-template-columns: 1fr; gap: 3rem; }
+      .hero-sidebar { display: none; }
+
+      /* Collapse grid to single column on mobile */
+      .photo-frame:nth-child(3n+1),
+      .photo-frame:nth-child(3n+2),
+      .photo-frame:nth-child(3n+3) {
+        grid-column: span 12;
+        margin-top: 0;
+      }
+      .photo-frame:nth-child(3n+1) .frame-image-wrap { aspect-ratio: 4/3; }
+      .photo-frame:nth-child(3n+2) .frame-image-wrap { aspect-ratio: 4/3; }
+      .photo-frame:nth-child(3n+3) .frame-image-wrap { aspect-ratio: 16/9; }
+
+      .modal-card { padding: 2.5rem 2rem; }
+      .site-footer { flex-direction: column; gap: 1rem; text-align: center; }
+    }
+
+    @media (max-width: 640px) {
+      .nav-wordmark { display: none; }
+      .site-nav { padding: 1rem 1.25rem; }
+      .photo-grid { gap: 18px; }
+      .category-header { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     LIGHTBOX
+     ═══════════════════════════════════════════════════════════ -->
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <div class="lb-bg" onclick="closeLightbox()"></div>
+
+  <button class="lb-close" onclick="closeLightbox()" aria-label="Close viewer">
+    <span class="lb-close-x" aria-hidden="true"></span>
+    Close
+  </button>
+
+  <div class="lb-content">
+    <div class="lb-frame-outer">
+      <div class="lb-frame-matte">
+        <img id="lb-img" src="" alt="Full size memory" />
+      </div>
+    </div>
+    <div class="lb-caption">
+      <span class="lb-caption-category" id="lb-caption-text"></span>
+      <div class="lb-caption-nav">
+        <button class="lb-nav-btn" id="lb-prev" onclick="navigateLightbox(-1)">← Prev</button>
+        <button class="lb-nav-btn" id="lb-next" onclick="navigateLightbox(+1)">Next →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     UPLOAD MODAL
+     ═══════════════════════════════════════════════════════════ -->
+<div id="uploadModal" class="upload-modal-wrap" role="dialog" aria-modal="true">
+  <div class="modal-backdrop" onclick="closeModal()"></div>
+
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeModal()" aria-label="Close upload form">
+      <span class="modal-close-x" aria-hidden="true"></span>
+      Close
+    </button>
+
+    <h2 class="modal-title">Add a Memory</h2>
+    <p class="modal-sub">Preserve the moment forever</p>
+
+    <form action="/upload" method="POST" enctype="multipart/form-data">
+
+      <div class="field">
+        <label class="field-label" for="cat-input">Category Title</label>
+        <input
+          type="text"
+          id="cat-input"
+          name="category"
+          class="field-input"
+          placeholder="e.g. Obihiro First Date, Golden Hour…"
+          autocomplete="off"
+          required
+        />
+      </div>
+
+      <div class="field">
+        <label class="field-label">Photograph</label>
+        <div class="drop-zone" id="dropZone">
+          <input
+            type="file"
+            name="photo"
+            id="photo-file-input"
+            accept=".jpg,.jpeg,.png,.gif,.webp"
+            required
+          />
+          <!-- Camera SVG -->
+          <svg class="drop-zone-icon" xmlns="http://www.w3.org/2000/svg"
+               width="26" height="26" fill="none" viewBox="0 0 24 24"
+               stroke="currentColor" stroke-width="1">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+            <circle cx="12" cy="13" r="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <p class="drop-zone-text">Drop here or click to browse</p>
+          <p id="modal-file-name"></p>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit">Preserve This Memory</button>
+    </form>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     STICKY NAVIGATION
+     ═══════════════════════════════════════════════════════════ -->
+<nav class="site-nav" id="siteNav" aria-label="Main navigation">
+  <!-- Monogram left -->
+  <div class="nav-monogram" aria-hidden="true">HM</div>
+
+  <!-- Wordmark center -->
+  <span class="nav-wordmark" aria-label="HALS MEMORIES">HALS MEMORIES</span>
+
+  <!-- CTA right -->
+  <button class="nav-add-btn" onclick="openModal()" aria-label="Add a new memory">
+    <span class="plus-icon" aria-hidden="true"></span>
+    Add Memory
+  </button>
+</nav>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     HERO
+     ═══════════════════════════════════════════════════════════ -->
+<section class="hero" id="hero">
+  <!-- Decorative vertical lines -->
+  <div class="hero-line-left"  aria-hidden="true"></div>
+  <div class="hero-line-right" aria-hidden="true"></div>
+
+  <div class="hero-inner">
+
+    <!-- Left sidebar: numeral + labels -->
+    <aside class="hero-sidebar" aria-hidden="true">
+      <span class="hero-sidebar-num">01</span>
+      <div class="hero-sidebar-rule"></div>
+      <div class="hero-sidebar-labels">
+        <span class="hero-sidebar-label">
+          Classification<strong>Personal</strong>
+        </span>
+        <span class="hero-sidebar-label">
+          Type<strong>Archive</strong>
+        </span>
+        <span class="hero-sidebar-label">
+          Status<strong>Private</strong>
+        </span>
+      </div>
+    </aside>
+
+    <!-- Right: main title composition -->
+    <div class="hero-title-block">
+      <p class="hero-eyebrow">A Private Exhibition</p>
+      <h1 class="hero-h1">
+        <span class="hero-h1-hals">HALS</span>
+        <span class="hero-h1-rule" aria-hidden="true"></span>
+        <span class="hero-h1-memories">Memories</span>
+      </h1>
+      <p class="hero-tagline">Every frame, a feeling preserved in silver & shadow.</p>
+    </div>
+
+  </div><!-- /hero-inner -->
+
+  <!-- Scroll cue -->
+  <div class="scroll-cue" aria-hidden="true">
+    <span class="scroll-cue-text">Scroll</span>
+    <div class="scroll-cue-bar"></div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     GALLERY — Jinja2 loop
+     ═══════════════════════════════════════════════════════════ -->
+<main class="gallery-main" id="gallery">
+
+  {% if memories %}
+
+    <!--
+      memories dict: { "Category": ["file1.jpg", …], … }
+      Iterated as key→value pairs.
+    -->
+    {% for category, filenames in memories.items() %}
+
+    <section class="category-section">
+
+      <!-- Giant faded watermark behind the heading -->
+      <p class="category-watermark" aria-hidden="true">{{ category }}</p>
+
+      <!-- Category header row -->
+      <header class="category-header">
+        <div class="category-header-left">
+          <span class="category-counter">
+            {{ '%02d' | format(loop.index) }}&nbsp;/&nbsp;{{ '%02d' | format(memories | length) }}
+          </span>
+          <h2 class="category-name">{{ category }}</h2>
+        </div>
+        <span class="category-count">
+          {{ filenames | length }}&nbsp;
+          {{ 'photograph' if filenames | length == 1 else 'photographs' }}
+        </span>
+      </header>
+
+      <!-- Editorial photo grid (12-col, 3-item cycle via CSS nth-child) -->
+      <div class="photo-grid" role="list">
+
+        {% for filename in filenames %}
+
+        <article class="photo-frame" role="listitem">
+
+          <!-- Museum-quality frame structure -->
+          <div class="frame-outer">
+            <div class="frame-matte">
+              <div class="frame-image-wrap">
+                <!-- Photo: starts desaturated, colour on hover -->
+                <img
+                  src="{{ url_for('static', filename='uploads/' ~ filename) }}"
+                  alt="Memory from {{ category }}"
+                  loading="lazy"
+                  draggable="false"
+                />
+                <!-- Hover bar: delete button slides up -->
+                <div class="frame-hover-bar">
+                  <form
+                    action="/delete/{{ category | urlencode }}/{{ filename }}"
+                    method="POST"
+                    onsubmit="return confirmDelete(event)"
+                  >
+                    <button type="submit" class="btn-delete" title="Remove from archive">
+                      <span class="btn-delete-icon" aria-hidden="true"></span>
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Plaque below the frame -->
+          <div class="frame-plaque">
+            <span class="plaque-category">{{ category }}</span>
+            <span class="plaque-num">No.&nbsp;{{ loop.index }}</span>
+          </div>
+
+        </article><!-- /photo-frame -->
+
+        {% endfor %}
+
+      </div><!-- /photo-grid -->
+
+    </section><!-- /category-section -->
+
+    {% endfor %}
+
+  {% else %}
+
+    <!-- Empty state -->
+    <div class="empty-state">
+      <span class="empty-glyph" aria-hidden="true">∅</span>
+      <p class="empty-title">No memories yet.</p>
+      <p class="empty-body">Open the archive to add your first photograph.</p>
+    </div>
+
+  {% endif %}
+
+</main><!-- /gallery-main -->
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     FOOTER
+     ═══════════════════════════════════════════════════════════ -->
+<footer>
+  <div class="site-footer">
+    <p class="footer-mark">HALS Memories</p>
+    <p class="footer-sub">Private Archive &nbsp;·&nbsp; Local &nbsp;·&nbsp; Personal</p>
+  </div>
+</footer>
+
+
+<!-- Toast -->
+<div id="toast" role="status" aria-live="polite">Memory preserved</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     JAVASCRIPT
+     ═══════════════════════════════════════════════════════════ -->
+<script>
+  'use strict';
+
+  /* ── Glassmorphism nav on scroll ───────────────────────────*/
+  const nav  = document.getElementById('siteNav');
+  const hero = document.getElementById('hero');
+
+  const navObserver = new IntersectionObserver(
+    ([entry]) => nav.classList.toggle('scrolled', !entry.isIntersecting),
+    { threshold: 0.05 }
+  );
+  navObserver.observe(hero);
+
+
+  /* ── Hero parallax fade ────────────────────────────────────*/
+  const heroInner = hero.querySelector('.hero-inner');
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    if (y < window.innerHeight) {
+      heroInner.style.transform = `translateY(${y * 0.28}px)`;
+      heroInner.style.opacity   = `${1 - y / 550}`;
+    }
+  }, { passive: true });
+
+
+  /* ── Upload modal ──────────────────────────────────────────*/
+  const modal = document.getElementById('uploadModal');
+
+  function openModal() {
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    modal.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+
+  /* ── Drop zone: file name feedback ────────────────────────*/
+  document.getElementById('photo-file-input').addEventListener('change', function () {
+    const name = this.files[0]?.name || '';
+    document.getElementById('modal-file-name').textContent = name;
+  });
+
+  const dz = document.getElementById('dropZone');
+  ['dragover','dragenter'].forEach(e =>
+    dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.add('drag-over'); })
+  );
+  ['dragleave','drop'].forEach(e =>
+    dz.addEventListener(e, () => dz.classList.remove('drag-over'))
+  );
+
+
+  /* ── Lightbox ──────────────────────────────────────────────*/
+  const lightbox  = document.getElementById('lightbox');
+  const lbImg     = document.getElementById('lb-img');
+  const lbCaption = document.getElementById('lb-caption-text');
+  const lbPrev    = document.getElementById('lb-prev');
+  const lbNext    = document.getElementById('lb-next');
+
+  // Build flat index of all photos
+  const allPhotos = Array.from(document.querySelectorAll('.photo-frame img')).map(img => ({
+    src:     img.src,
+    caption: img.closest('.category-section')
+                ?.querySelector('.category-name')
+                ?.textContent?.trim() || ''
+  }));
+  let currentPhotoIdx = 0;
+
+  // Attach click to each photo
+  document.querySelectorAll('.photo-frame img').forEach((img, idx) => {
+    img.addEventListener('click', () => openLightbox(idx));
+  });
+
+  function openLightbox(idx) {
+    currentPhotoIdx = idx;
+    _setLightboxPhoto(idx);
+    lightbox.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLightbox() {
+    lightbox.classList.remove('active');
+    document.body.style.overflow = '';
+    setTimeout(() => { lbImg.src = ''; }, 480);
+  }
+  function navigateLightbox(dir) {
+    const next = currentPhotoIdx + dir;
+    if (next < 0 || next >= allPhotos.length) return;
+    currentPhotoIdx = next;
+    lbImg.style.opacity = '0';
+    lbImg.style.transform = `translateX(${dir > 0 ? '18px' : '-18px'})`;
+    setTimeout(() => {
+      _setLightboxPhoto(currentPhotoIdx);
+      lbImg.style.transition = 'opacity .25s ease, transform .25s ease';
+      lbImg.style.opacity = '1';
+      lbImg.style.transform = 'translateX(0)';
+    }, 180);
+  }
+  function _setLightboxPhoto(idx) {
+    lbImg.src              = allPhotos[idx].src;
+    lbCaption.textContent  = allPhotos[idx].caption;
+    lbPrev.disabled        = idx === 0;
+    lbNext.disabled        = idx === allPhotos.length - 1;
+    lbImg.style.transition = '';
+    lbImg.style.opacity    = '1';
+    lbImg.style.transform  = 'none';
+  }
+
+  /* Keyboard navigation */
+  document.addEventListener('keydown', e => {
+    if (!lightbox.classList.contains('active') && !modal.classList.contains('open')) return;
+    if (e.key === 'Escape') { closeLightbox(); closeModal(); }
+    if (lightbox.classList.contains('active')) {
+      if (e.key === 'ArrowRight') navigateLightbox(+1);
+      if (e.key === 'ArrowLeft')  navigateLightbox(-1);
+    }
+  });
+
+
+  /* ── Delete confirmation ───────────────────────────────────*/
+  function confirmDelete(e) {
+    if (!confirm('Remove this photograph from the archive?')) {
+      e.preventDefault();
+      return false;
+    }
+    return true;
+  }
+
+
+  /* ── Scroll-reveal photo frames (staggered wipe-in) ────────*/
+  const revealObserver = new IntersectionObserver(
+    entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const frame    = entry.target;
+        const siblings = Array.from(frame.closest('.photo-grid')?.querySelectorAll('.photo-frame') || []);
+        const idx      = siblings.indexOf(frame);
+        // Stagger within each grid row
+        frame.style.transitionDelay = `${(idx % 3) * 0.12}s`;
+        frame.classList.add('revealed');
+        revealObserver.unobserve(frame);
+      });
+    },
+    { threshold: 0.06, rootMargin: '0px 0px -40px 0px' }
+  );
+  document.querySelectorAll('.photo-frame').forEach(f => revealObserver.observe(f));
+
+
+  /* ── Toast after upload ────────────────────────────────────*/
+  // Flask redirects back with ?uploaded=1 after POST /upload
+  if (new URLSearchParams(window.location.search).get('uploaded') === '1') {
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3200);
+    history.replaceState({}, '', window.location.pathname);
+  }
+</script>
+
+</body>
+</html>
